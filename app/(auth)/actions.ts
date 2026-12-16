@@ -14,9 +14,13 @@ export type ActionResult =
   | { success: false; error: string; fieldErrors?: Record<string, string> }
 
 // ── Register ──────────────────────────────────────────────────────────────────
+export type RegisterResult =
+  | { success: true; requiresConfirmation: boolean }
+  | { success: false; error: string; fieldErrors?: Record<string, string> }
+
 export async function registerAction(
   formData: FormData
-): Promise<ActionResult> {
+): Promise<RegisterResult> {
   const raw = {
     full_name: formData.get("full_name"),
     email: formData.get("email"),
@@ -37,7 +41,7 @@ export async function registerAction(
   const { full_name, email, phone, password } = result.data
   const supabase = await createClient()
 
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
@@ -46,7 +50,10 @@ export async function registerAction(
   })
 
   if (error) {
-    if (error.message.includes("already registered")) {
+    if (
+      error.message.toLowerCase().includes("already registered") ||
+      error.message.toLowerCase().includes("already been registered")
+    ) {
       return {
         success: false,
         error: "An account with this email already exists.",
@@ -56,7 +63,16 @@ export async function registerAction(
     return { success: false, error: error.message }
   }
 
-  redirect("/catalog")
+  // If session is null, Supabase requires email confirmation before login
+  const requiresConfirmation = !data.session
+
+  if (!requiresConfirmation) {
+    // Email confirmation is disabled — user is immediately logged in
+    redirect("/catalog")
+  }
+
+  // Email confirmation required — tell the client to show the check-email screen
+  return { success: true, requiresConfirmation: true }
 }
 
 // ── Login ─────────────────────────────────────────────────────────────────────
@@ -132,7 +148,7 @@ export async function forgotPasswordAction(
 
   const supabase = await createClient()
   const { error } = await supabase.auth.resetPasswordForEmail(result.data.email, {
-    redirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/reset-password`,
+    redirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/api/auth/callback?next=/reset-password`,
   })
 
   // Always return success to avoid email enumeration

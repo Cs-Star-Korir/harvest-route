@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react"
 import Link from "next/link"
-import { Eye, EyeOff, Leaf, ArrowRight, ArrowLeft } from "lucide-react"
+import { Eye, EyeOff, Leaf, ArrowRight, ArrowLeft, Mail } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -21,6 +21,8 @@ export default function RegisterPage() {
   const [isPending, startTransition] = useTransition()
   const [serverError, setServerError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const [registered, setRegistered] = useState(false)
+  const [registeredEmail, setRegisteredEmail] = useState("")
 
   const [form, setForm] = useState({
     full_name: "",
@@ -77,13 +79,70 @@ export default function RegisterPage() {
     Object.entries(form).forEach(([k, v]) => fd.append(k, v))
     startTransition(async () => {
       const result = await registerAction(fd)
-      if (result && !result.success) {
+      if (!result.success) {
         setServerError(result.error)
         if (result.fieldErrors) setFieldErrors(result.fieldErrors)
+        if (result.fieldErrors?.email || result.fieldErrors?.password) setStep(0)
+      } else {
+        // success — either redirected (no confirmation) or show check-email screen
+        if (result.requiresConfirmation) {
+          setRegisteredEmail(form.email)
+          setRegistered(true)
+        }
+        // if !requiresConfirmation, server already called redirect() — nothing to do
       }
     })
   }
 
+  // ── Check email screen ────────────────────────────────────────────────────
+  if (registered) {
+    return (
+      <div className="min-h-screen bg-harvest-cream flex flex-col items-center justify-center px-4 py-12">
+        <div className="mb-8 flex flex-col items-center gap-2">
+          <div className="flex items-center gap-2">
+            <Leaf className="h-8 w-8 text-harvest-green" />
+            <span className="font-display text-2xl font-bold text-harvest-bark">Harvest Route</span>
+          </div>
+        </div>
+
+        <div className="w-full max-w-md bg-white rounded-2xl shadow-sm border border-border p-8 text-center">
+          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-harvest-green/10">
+            <Mail className="h-8 w-8 text-harvest-green" />
+          </div>
+          <h1 className="font-display text-2xl font-bold text-harvest-bark mb-2">
+            Check your email
+          </h1>
+          <p className="text-sm text-muted-foreground mb-1">
+            We sent a confirmation link to:
+          </p>
+          <p className="font-semibold text-harvest-bark mb-5">{registeredEmail}</p>
+          <p className="text-sm text-muted-foreground mb-6">
+            Click the link in the email to verify your account, then come back
+            here to sign in. Check your spam folder if you don&apos;t see it
+            within a minute.
+          </p>
+
+          <Link href="/login">
+            <Button variant="harvest" size="lg" className="w-full">
+              Go to sign in
+            </Button>
+          </Link>
+
+          <p className="mt-4 text-xs text-muted-foreground">
+            Wrong email?{" "}
+            <button
+              onClick={() => { setRegistered(false); setStep(0) }}
+              className="text-harvest-green hover:underline"
+            >
+              Start over
+            </button>
+          </p>
+        </div>
+      </div>
+    )
+  }
+
+  // ── Multi-step registration form ──────────────────────────────────────────
   return (
     <div className="min-h-screen bg-harvest-cream flex flex-col items-center justify-center px-4 py-12">
       {/* Brand header */}
@@ -107,10 +166,8 @@ export default function RegisterPage() {
           </p>
         </div>
 
-        {/* Progress stepper */}
         <Stepper steps={STEPS} currentStep={step} className="mb-8" />
 
-        {/* Server error */}
         {serverError && (
           <div className="mb-4 rounded-lg bg-destructive/10 border border-destructive/20 px-4 py-3 text-sm text-destructive">
             {serverError}
@@ -155,12 +212,7 @@ export default function RegisterPage() {
                 </button>
               </div>
             </div>
-            <Button
-              variant="harvest"
-              size="lg"
-              className="w-full mt-2"
-              onClick={handleNext}
-            >
+            <Button variant="harvest" size="lg" className="w-full mt-2" onClick={handleNext}>
               Continue <ArrowRight className="h-4 w-4" />
             </Button>
           </div>
@@ -199,20 +251,10 @@ export default function RegisterPage() {
               />
             </div>
             <div className="flex gap-3 mt-2">
-              <Button
-                variant="harvest-outline"
-                size="lg"
-                className="flex-1"
-                onClick={handleBack}
-              >
+              <Button variant="harvest-outline" size="lg" className="flex-1" onClick={handleBack}>
                 <ArrowLeft className="h-4 w-4" /> Back
               </Button>
-              <Button
-                variant="harvest"
-                size="lg"
-                className="flex-1"
-                onClick={handleNext}
-              >
+              <Button variant="harvest" size="lg" className="flex-1" onClick={handleNext}>
                 Continue <ArrowRight className="h-4 w-4" />
               </Button>
             </div>
@@ -222,11 +264,10 @@ export default function RegisterPage() {
         {/* Step 2 — Confirm */}
         {step === 2 && (
           <div className="space-y-5">
-            {/* Summary */}
             <div className="rounded-lg bg-harvest-cream border border-border p-4 space-y-2 text-sm">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Email</span>
-                <span className="font-medium">{form.email}</span>
+                <span className="font-medium truncate max-w-[200px]">{form.email}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Name</span>
@@ -276,10 +317,7 @@ export default function RegisterPage() {
 
         <p className="mt-6 text-center text-sm text-muted-foreground">
           Already have an account?{" "}
-          <Link
-            href="/login"
-            className="font-medium text-harvest-green hover:underline"
-          >
+          <Link href="/login" className="font-medium text-harvest-green hover:underline">
             Sign in
           </Link>
         </p>

@@ -11,9 +11,10 @@ export const config = {
      * Match all request paths except:
      * - _next/static (static files)
      * - _next/image (image optimization)
-     * - favicon.ico
-     * - api/mpesa/callback (Daraja webhook — must be publicly reachable)
+     * - favicon.ico, robots.txt, sitemap.xml
+     * - api/mpesa/callback (Daraja webhook — publicly reachable, no auth)
+     * - auth/callback (Supabase email confirmation redirect — no session yet)
      */
-    '/((?!_next/static|_next/image|favicon.ico|api/mpesa/callback).*)',
+    '/((?!_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|api/mpesa/callback|api/auth/callback).*)',
   ],
 }
