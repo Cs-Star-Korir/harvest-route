@@ -1,0 +1,56 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 40 33% 97%;       /* harvest-cream */
+    --foreground: 20 35% 25%;       /* harvest-bark */
+
+    --card: 0 0% 100%;
+    --card-foreground: 20 35% 25%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 20 35% 25%;
+
+    --primary: 155 42% 29%;         /* harvest-green */
+    --primary-foreground: 40 33% 97%;
+
+    --secondary: 38 56% 58%;        /* harvest-gold */
+    --secondary-foreground: 20 35% 15%;
+
+    --muted: 40 20% 93%;
+    --muted-foreground: 20 10% 50%;
+
+    --accent: 155 30% 57%;          /* harvest-sage */
+    --accent-foreground: 155 42% 15%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 40 20% 86%;
+    --input: 40 20% 86%;
+    --ring: 155 42% 29%;
+
+    --radius: 0.75rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display tracking-tight;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}

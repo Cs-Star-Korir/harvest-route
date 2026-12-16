@@ -147,3 +147,13 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# Explicitly untrack .env.local even if previously committed
+.env.local
+
+# Academic / reference files — not part of deployable code
+guidelines/
+Harvest_Route_Wireframes.pdf
+
+# Bob working notes (commit these — they document design decisions)
+# bob_md_files/
