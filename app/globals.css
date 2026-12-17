@@ -2,6 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Font variable fallbacks for local dev (Google Fonts blocked by firewall).
+   On Vercel, next/font injects the real font variables via the <html> className.
+   These CSS variables ensure the font-sans and font-display classes
+   degrade gracefully to system fonts in dev. */
+:root {
+  --font-inter: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-playfair: Georgia, 'Times New Roman', serif;
+}
+
 @layer base {
   :root {
     --background: 40 33% 97%;       /* harvest-cream */

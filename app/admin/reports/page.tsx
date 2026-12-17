@@ -1,6 +1,7 @@
 import { createServiceClient } from "@/lib/supabase/server"
 import { formatKES } from "@/lib/utils"
-import { Leaf, Printer } from "lucide-react"
+import { Leaf } from "lucide-react"
+import { PrintButton } from "./print-button"
 
 export default async function ReportsPage({
   searchParams,
@@ -42,12 +43,7 @@ export default async function ReportsPage({
           <h1 className="font-display text-2xl font-bold text-harvest-bark">Sales Report</h1>
           <p className="text-sm text-muted-foreground">Paid orders only</p>
         </div>
-        <button
-          onClick={() => window?.print()}
-          className="inline-flex items-center gap-1.5 rounded-md border border-border bg-white px-3 py-2 text-sm font-medium hover:bg-muted transition-colors"
-        >
-          <Printer className="h-4 w-4" /> Print Report
-        </button>
+        <PrintButton />
       </div>
 
       {/* Date range filter */}

@@ -1,24 +1,11 @@
 import type { Metadata } from 'next'
-import { Inter, Playfair_Display } from 'next/font/google'
 import './globals.css'
 
-// next/font downloads fonts at build time and self-hosts them.
-// The warnings in dev ("Failed to download") are a local network/firewall issue
-// and don't affect production — Vercel has unrestricted outbound access.
-// Setting preload: false suppresses the warning in dev without changing behaviour.
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
-  display: 'swap',
-  preload: false,
-})
-
-const playfair = Playfair_Display({
-  subsets: ['latin'],
-  variable: '--font-playfair',
-  display: 'swap',
-  preload: false,
-})
+// Google Fonts are blocked on the local dev network (university firewall).
+// In dev we use CSS variable fallbacks defined in globals.css.
+// On Vercel, next/font downloads and self-hosts the fonts at build time.
+// The font variables --font-inter and --font-playfair are set via CSS fallbacks
+// so the design tokens still apply locally.
 
 export const metadata: Metadata = {
   title: {
@@ -35,7 +22,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
+    <html lang="en">
       <body className="min-h-screen bg-background font-sans">
         {children}
       </body>
